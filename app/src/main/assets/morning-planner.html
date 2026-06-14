@@ -1,506 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Morning Machine — ADHD Routine Planner</title>
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
-
-  :root {
-    --bg: #0d0e12;
-    --surface: #15161c;
-    --surface2: #1c1d26;
-    --border: #2a2b38;
-    --accent: #f0a500;
-    --accent2: #7c6aff;
-    --green: #3ecf8e;
-    --red: #ff5757;
-    --text: #e8e9f0;
-    --muted: #666880;
-    --warn: #ff8c42;
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Space Grotesk', sans-serif;
-    min-height: 100vh;
-    padding: 0;
-  }
-
-  /* ─── HERO ─── */
-  .hero {
-    background: linear-gradient(135deg, #0d0e12 0%, #12101e 100%);
-    border-bottom: 1px solid var(--border);
-    padding: 28px 24px 20px;
-    display: flex;
-    align-items: flex-start;
-    gap: 16px;
-  }
-  .hero-icon {
-    font-size: 36px;
-    line-height: 1;
-    flex-shrink: 0;
-    margin-top: 2px;
-  }
-  .hero h1 {
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: -0.5px;
-    color: var(--text);
-  }
-  .hero h1 span { color: var(--accent); }
-  .hero p {
-    font-size: 13px;
-    color: var(--muted);
-    margin-top: 4px;
-    line-height: 1.5;
-  }
-
-  /* ─── TABS ─── */
-  .tabs {
-    display: flex;
-    gap: 0;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface);
-    overflow-x: auto;
-  }
-  .tab {
-    padding: 12px 18px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--muted);
-    cursor: pointer;
-    border-bottom: 2px solid transparent;
-    white-space: nowrap;
-    transition: all 0.15s;
-    font-family: 'Space Grotesk', sans-serif;
-    background: none;
-    border-top: none;
-    border-left: none;
-    border-right: none;
-  }
-  .tab.active {
-    color: var(--accent);
-    border-bottom-color: var(--accent);
-  }
-  .tab:hover:not(.active) { color: var(--text); }
-
-  /* ─── PANELS ─── */
-  .panel { display: none; padding: 20px 16px; }
-  .panel.active { display: block; }
-
-  /* ─── STATUS BAR ─── */
-  .status-bar {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 14px 16px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 16px;
-  }
-  .status-time {
-    font-family: 'Space Mono', monospace;
-    font-size: 28px;
-    font-weight: 700;
-    color: var(--accent);
-  }
-  .status-info { text-align: right; }
-  .status-info .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
-  .status-info .val { font-size: 15px; font-weight: 600; color: var(--text); }
-
-  /* ─── PROGRESS RING ─── */
-  .progress-wrap {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 20px;
-    margin-bottom: 16px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 16px;
-  }
-  .ring-container { position: relative; width: 90px; height: 90px; flex-shrink: 0; }
-  .ring-container svg { transform: rotate(-90deg); }
-  .ring-bg { fill: none; stroke: var(--border); stroke-width: 6; }
-  .ring-fill { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 0.4s ease; }
-  .ring-label {
-    position: absolute; top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
-    text-align: center;
-  }
-  .ring-pct { font-size: 18px; font-weight: 700; font-family: 'Space Mono', monospace; color: var(--accent); }
-  .ring-sub { font-size: 10px; color: var(--muted); }
-  .progress-stats { flex: 1; }
-  .stat-row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid var(--border); }
-  .stat-row:last-child { border-bottom: none; }
-  .stat-label { font-size: 12px; color: var(--muted); }
-  .stat-val { font-size: 12px; font-weight: 600; color: var(--text); font-family: 'Space Mono', monospace; }
-  .stat-val.green { color: var(--green); }
-  .stat-val.warn { color: var(--warn); }
-
-  /* ─── TASKS ─── */
-  .task-list { display: flex; flex-direction: column; gap: 8px; }
-  .task-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px 14px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    transition: all 0.2s;
-    position: relative;
-    overflow: hidden;
-  }
-  .task-card.active-task {
-    border-color: var(--accent);
-    background: #1e1a0d;
-    box-shadow: 0 0 0 1px var(--accent)20;
-  }
-  .task-card.done {
-    opacity: 0.5;
-    border-color: var(--green)40;
-  }
-  .task-card.done .task-name { text-decoration: line-through; color: var(--muted); }
-  .task-card.skipped { opacity: 0.35; }
-
-  .task-check {
-    width: 28px; height: 28px;
-    border-radius: 50%;
-    border: 2px solid var(--border);
-    cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
-    transition: all 0.15s;
-    background: transparent;
-    color: transparent;
-    font-size: 14px;
-  }
-  .task-check:hover { border-color: var(--green); }
-  .task-card.done .task-check { background: var(--green); border-color: var(--green); color: white; }
-
-  .task-body { flex: 1; min-width: 0; }
-  .task-name { font-size: 14px; font-weight: 600; }
-  .task-meta { display: flex; gap: 8px; margin-top: 3px; flex-wrap: wrap; }
-  .task-tag {
-    font-size: 10px;
-    font-weight: 700;
-    padding: 2px 6px;
-    border-radius: 4px;
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
-  }
-  .tag-time { background: var(--accent)20; color: var(--accent); }
-  .tag-adhd { background: var(--accent2)20; color: var(--accent2); }
-  .tag-rule { background: var(--green)15; color: var(--green); }
-  .task-tip { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
-
-  .task-timer {
-    font-family: 'Space Mono', monospace;
-    font-size: 13px;
-    color: var(--accent);
-    font-weight: 700;
-    flex-shrink: 0;
-    text-align: right;
-    min-width: 36px;
-  }
-  .task-timer.overtime { color: var(--red); animation: pulse 1s infinite; }
-
-  .active-bar {
-    position: absolute;
-    bottom: 0; left: 0;
-    height: 2px;
-    background: var(--accent);
-    transition: width 1s linear;
-  }
-
-  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
-
-  /* ─── BUTTONS ─── */
-  .btn {
-    padding: 10px 18px;
-    border-radius: 8px;
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700;
-    font-size: 13px;
-    cursor: pointer;
-    border: none;
-    transition: all 0.15s;
-  }
-  .btn-primary { background: var(--accent); color: #000; }
-  .btn-primary:hover { background: #ffb820; }
-  .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
-  .btn-secondary:hover { border-color: var(--muted); }
-  .btn-danger { background: var(--red)20; color: var(--red); border: 1px solid var(--red)40; }
-  .btn-sm { padding: 6px 12px; font-size: 11px; border-radius: 6px; }
-
-  .action-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
-
-  /* ─── SCHEDULE TABLE ─── */
-  .sched-table { width: 100%; border-collapse: collapse; }
-  .sched-table th {
-    font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px;
-    color: var(--muted); padding: 8px 10px; text-align: left;
-    border-bottom: 1px solid var(--border);
-  }
-  .sched-table td { padding: 10px 10px; border-bottom: 1px solid var(--border)50; font-size: 13px; }
-  .sched-table tr:last-child td { border-bottom: none; }
-  .sched-table tr:hover td { background: var(--surface2); }
-  .time-cell { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--accent); white-space: nowrap; }
-  .dur-cell { font-size: 12px; color: var(--muted); white-space: nowrap; }
-
-  /* ─── WAKEUP PANEL ─── */
-  .wakeup-grid { display: flex; flex-direction: column; gap: 10px; }
-  .wakeup-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 14px;
-  }
-  .wakeup-card h3 { font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
-  .wakeup-card ul { padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
-  .wakeup-card li { font-size: 12px; color: var(--muted); line-height: 1.5; padding-left: 14px; position: relative; }
-  .wakeup-card li::before { content: '›'; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
-  .wakeup-card li strong { color: var(--text); }
-
-  /* ─── PHONE JAIL ─── */
-  .jail-box {
-    background: #1a0d0d;
-    border: 1px solid var(--red)40;
-    border-radius: 10px;
-    padding: 14px;
-    margin-bottom: 10px;
-  }
-  .jail-box h3 { color: var(--red); font-size: 13px; font-weight: 700; margin-bottom: 6px; }
-  .jail-box p { font-size: 12px; color: var(--muted); line-height: 1.6; }
-  .jail-box strong { color: var(--warn); }
-
-  /* ─── SECTION HEADER ─── */
-  .section-head { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 16px 0 8px; font-weight: 700; }
-
-  /* ─── ADHD COACH ─── */
-  .coach-box {
-    background: var(--surface2);
-    border: 1px solid var(--accent2)30;
-    border-radius: 10px;
-    padding: 14px;
-    min-height: 60px;
-    font-size: 13px;
-    line-height: 1.6;
-    color: var(--text);
-  }
-  .coach-box .thinking { color: var(--muted); font-style: italic; }
-
-  /* ─── STREAK ─── */
-  .streak-dots { display: flex; gap: 6px; margin-top: 8px; }
-  .dot {
-    width: 28px; height: 28px;
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 10px; font-weight: 700;
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-  .dot.hit { background: var(--green); color: #000; }
-  .dot.miss { background: var(--red)30; color: var(--red); }
-  .dot.future { background: var(--border); color: var(--muted); }
-  .dot.today { border: 2px solid var(--accent); }
-
-  /* ─── SCROLLABLE CONTENT ─── */
-  html, body { height: 100%; }
-  .app-wrap { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
-  .panels-wrap { flex: 1; overflow-y: auto; }
-
-  /* Timer countdown */
-  #countdown-display {
-    font-family: 'Space Mono', monospace;
-    font-size: 20px;
-    font-weight: 700;
-    text-align: center;
-    padding: 10px;
-    color: var(--green);
-    background: var(--surface);
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    margin: 8px 0;
-  }
-  #countdown-display.warning { color: var(--warn); }
-  #countdown-display.danger { color: var(--red); }
-
-  /* ── EDIT TAB ── */
-  .edit-task-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px;
-    margin-bottom: 8px;
-  }
-  .edit-task-icon { font-size: 26px; flex-shrink: 0; width: 36px; text-align: center; }
-  .edit-task-info { flex: 1; min-width: 0; }
-  .edit-task-name { font-size: 14px; font-weight: 600; }
-  .edit-task-dur { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  .edit-icon-btn {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    width: 32px;
-    height: 32px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    font-size: 15px;
-    color: var(--text);
-    flex-shrink: 0;
-  }
-  .edit-icon-btn:disabled { opacity: 0.3; cursor: default; }
-  .edit-icon-btn.danger { color: var(--red); }
-  .modal-input {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 10px 12px;
-    border-radius: 8px;
-    font-size: 15px;
-    font-family: 'Space Grotesk', sans-serif;
-    outline: none;
-  }
-  .modal-input:focus { border-color: var(--accent); }
-  .emoji-opt {
-    font-size: 22px;
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--surface2);
-    border: 2px solid var(--border);
-    border-radius: 8px;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-  .emoji-opt.selected { border-color: var(--accent); background: #f0a50020; }
-
-  /* ── FULLSCREEN TASK OVERLAY ── */
-  #fs-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: var(--bg);
-    z-index: 1000;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 32px 24px;
-    text-align: center;
-  }
-  #fs-overlay.visible { display: flex; }
-
-  #fs-progress {
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: var(--muted);
-    margin-bottom: 24px;
-  }
-  #fs-icon {
-    font-size: 72px;
-    line-height: 1;
-    margin-bottom: 16px;
-  }
-  #fs-name {
-    font-size: 36px;
-    font-weight: 700;
-    color: var(--text);
-    line-height: 1.2;
-    margin-bottom: 12px;
-  }
-  #fs-tip {
-    font-size: 16px;
-    color: var(--muted);
-    max-width: 320px;
-    line-height: 1.5;
-    margin-bottom: 28px;
-  }
-  #fs-timer {
-    font-family: 'Space Mono', monospace;
-    font-size: 56px;
-    font-weight: 700;
-    color: var(--accent);
-    margin-bottom: 8px;
-    letter-spacing: -1px;
-  }
-  #fs-timer.overtime { color: var(--red); }
-  #fs-bar-wrap {
-    width: 100%;
-    max-width: 320px;
-    height: 6px;
-    background: var(--surface2);
-    border-radius: 3px;
-    overflow: hidden;
-    margin-bottom: 40px;
-  }
-  #fs-bar {
-    height: 100%;
-    background: var(--accent);
-    border-radius: 3px;
-    transition: width 1s linear;
-    width: 0%;
-  }
-  .fs-actions {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 24px;
-  }
-  .fs-btn-done {
-    background: var(--green);
-    color: #000;
-    border: none;
-    border-radius: 12px;
-    padding: 16px 36px;
-    font-size: 18px;
-    font-weight: 700;
-    font-family: 'Space Grotesk', sans-serif;
-    cursor: pointer;
-  }
-  .fs-btn-skip {
-    background: var(--surface2);
-    color: var(--muted);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 16px 24px;
-    font-size: 16px;
-    font-weight: 600;
-    font-family: 'Space Grotesk', sans-serif;
-    cursor: pointer;
-  }
-  #fs-minimize {
-    font-size: 12px;
-    color: var(--muted);
-    background: none;
-    border: none;
-    cursor: pointer;
-    text-decoration: underline;
-    font-family: 'Space Grotesk', sans-serif;
-    padding: 8px;
-  }
-  #fs-next-up {
-    font-size: 12px;
-    color: var(--muted);
-    margin-top: 16px;
-  }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Morning Machine — ADHD Routine Planner</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
 </head>
 <body>
 <div class="app-wrap">
@@ -525,13 +31,11 @@
 
   <div class="panels-wrap">
 
-    <!-- ─────────── TAB: ROUTINE ─────────── -->
+    <!-- ── ROUTINE ── -->
     <div id="tab-routine" class="panel active">
-
-      <!-- Status Bar -->
       <div class="status-bar">
         <div>
-          <div class="label" style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px">Current Time</div>
+          <div class="status-label">Current Time</div>
           <div class="status-time" id="clock">--:--</div>
         </div>
         <div class="status-info">
@@ -541,14 +45,12 @@
         </div>
       </div>
 
-      <!-- Progress Ring -->
       <div class="progress-wrap">
         <div class="ring-container">
           <svg width="90" height="90" viewBox="0 0 90 90">
             <circle class="ring-bg" cx="45" cy="45" r="38"/>
             <circle class="ring-fill" id="ring" cx="45" cy="45" r="38"
-              stroke-dasharray="238.76"
-              stroke-dashoffset="238.76"/>
+              stroke-dasharray="238.76" stroke-dashoffset="238.76"/>
           </svg>
           <div class="ring-label">
             <div class="ring-pct" id="ring-pct">0%</div>
@@ -575,31 +77,22 @@
         </div>
       </div>
 
-      <!-- Action Buttons -->
       <div class="action-row">
         <button class="btn btn-primary" id="start-btn" onclick="startRoutine()">▶ Start Routine</button>
         <button class="btn btn-secondary" onclick="resetRoutine()">↺ Reset</button>
         <button class="btn btn-secondary btn-sm" onclick="skipTask()">Skip →</button>
       </div>
 
-      <!-- Task List -->
       <div class="section-head">Tasks</div>
       <div class="task-list" id="task-list"></div>
-
     </div>
 
-    <!-- ─────────── TAB: SCHEDULE ─────────── -->
+    <!-- ── SCHEDULE ── -->
     <div id="tab-schedule" class="panel">
-      <div class="section-head">Your 5:00 → 8:00 AM Blueprint</div>
-      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;">
+      <div class="section-head">Your Morning Blueprint</div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden">
         <table class="sched-table">
-          <thead>
-            <tr>
-              <th>Time</th>
-              <th>Activity</th>
-              <th>Dur</th>
-            </tr>
-          </thead>
+          <thead><tr><th>Time</th><th>Activity</th><th>Dur</th></tr></thead>
           <tbody id="sched-body"></tbody>
         </table>
       </div>
@@ -636,14 +129,12 @@
       </div>
     </div>
 
-    <!-- ─────────── TAB: WAKE UP ─────────── -->
+    <!-- ── WAKE UP ── -->
     <div id="tab-wakeup" class="panel">
-
       <div class="jail-box">
         <h3>☠️ The Real Enemy: Revenge Bedtime Procrastination</h3>
         <p>ADHD brains resist sleep because nighttime feels like <strong>the only "free" time</strong>. Fix sleep time = fix wake time. Target: <strong>10:30 PM in bed, lights off by 11 PM.</strong></p>
       </div>
-
       <div class="wakeup-grid">
         <div class="wakeup-card">
           <h3>🌙 Night Before (Non-Negotiable)</h3>
@@ -679,9 +170,9 @@
           <h3>💊 ADHD-Specific Wake Boosters</h3>
           <ul>
             <li><strong>Light therapy lamp</strong> at 5 AM — simulates sunrise, regulates dopamine.</li>
-            <li>Keep a <strong>glass of water + 1 glucose biscuit</strong> at the bedside — ADHD brains wake faster with quick glucose.</li>
+            <li>Keep a <strong>glass of water + 1 glucose biscuit</strong> at bedside — ADHD brains wake faster with quick glucose.</li>
             <li>Same wake time on weekends. ADHD brains need this more than neurotypical brains.</li>
-            <li>If on medication, talk to doctor about timing — some people take it, then sleep 20 min while it kicks in.</li>
+            <li>If on medication, talk to doctor about timing.</li>
           </ul>
         </div>
         <div class="wakeup-card">
@@ -690,28 +181,28 @@
             <li>Sleeping past midnight regularly → fix this first.</li>
             <li>Phone in bed → charge it outside your room.</li>
             <li>10+ alarms set → your brain has learnt to ignore them.</li>
-            <li>No reason to wake early = no dopamine anchor. Make 5 AM mean something (chai + 10 min of something you enjoy).</li>
+            <li>No reason to wake early = no dopamine anchor. Make 5 AM mean something.</li>
           </ul>
         </div>
       </div>
     </div>
 
-    <!-- ─────────── TAB: STREAK ─────────── -->
+    <!-- ── STREAK ── -->
     <div id="tab-streak" class="panel">
       <div class="section-head">This Week's Wake-Up Streak</div>
-      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div class="streak-card">
+        <div class="streak-header">
           <div>
-            <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px">Current Streak</div>
-            <div style="font-family:'Space Mono',monospace;font-size:32px;font-weight:700;color:var(--accent)" id="streak-count">0</div>
+            <div class="streak-stat-label">Current Streak</div>
+            <div class="streak-count" id="streak-count">0</div>
           </div>
           <div style="text-align:right">
-            <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px">Best</div>
-            <div style="font-family:'Space Mono',monospace;font-size:32px;font-weight:700;color:var(--green)" id="streak-best">0</div>
+            <div class="streak-stat-label">Best</div>
+            <div class="streak-best" id="streak-best">0</div>
           </div>
         </div>
         <div class="streak-dots" id="streak-dots"></div>
-        <div style="font-size:11px;color:var(--muted);margin-top:10px">Tap a day to toggle. Green = woke at 5. Red = missed.</div>
+        <div class="streak-hint">Tap a day to toggle. Green = woke at 5. Red = missed.</div>
       </div>
 
       <div class="action-row">
@@ -720,11 +211,12 @@
       </div>
 
       <div class="section-head">ADHD Coach (AI)</div>
-      <div id="api-key-section" style="margin-bottom:10px">
+      <div style="margin-bottom:10px">
         <div style="font-size:11px;color:var(--muted);margin-bottom:6px">Claude API Key (stored locally)</div>
-        <div style="display:flex;gap:8px;align-items:center">
-          <input id="api-key-input" type="password" placeholder="sk-ant-..." style="flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:8px 10px;border-radius:8px;font-size:13px;font-family:'Space Grotesk',sans-serif;outline:none" oninput="saveApiKey()" />
-          <button class="btn btn-secondary btn-sm" onclick="toggleApiKeyVisibility()" id="api-key-toggle" style="padding:8px 10px;font-size:13px">👁</button>
+        <div class="api-key-row">
+          <input id="api-key-input" class="api-key-input" type="password"
+            placeholder="sk-ant-..." oninput="saveApiKey()" />
+          <button class="btn btn-secondary btn-sm" onclick="toggleApiKeyVisibility()">👁</button>
         </div>
         <div id="api-key-status" style="font-size:11px;color:var(--muted);margin-top:4px"></div>
       </div>
@@ -736,19 +228,19 @@
       </div>
     </div>
 
-    <!-- ─────────── TAB: EDIT ─────────── -->
+    <!-- ── EDIT ── -->
     <div id="tab-edit" class="panel">
       <div class="section-head">My Morning Routine</div>
-      <div style="font-size:13px;color:var(--muted);margin-bottom:16px">Tap ✏️ to edit, 🗑 to delete, ↑↓ to reorder. Changes apply on next Start.</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:16px">
+        Tap ✏️ to edit, 🗑 to delete, ↑↓ to reorder. Changes apply on next Start.
+      </div>
       <div id="edit-task-list"></div>
       <button class="btn btn-primary" onclick="openAddModal()" style="width:100%;margin-top:12px">+ Add Activity</button>
       <button class="btn btn-secondary btn-sm" onclick="resetToDefaults()" style="width:100%;margin-top:8px">↺ Reset to Defaults</button>
 
       <div class="section-head" style="margin-top:24px">Routine Start Time</div>
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
-        <input type="time" id="start-time-input" value="05:00"
-          style="background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:8px;font-size:18px;font-family:'Space Grotesk',sans-serif;outline:none"
-          onchange="saveStartTime()" />
+        <input type="time" id="start-time-input" class="time-input" onchange="saveStartTime()" />
         <span style="font-size:13px;color:var(--muted)">Schedule updates automatically</span>
       </div>
     </div>
@@ -757,35 +249,34 @@
 </div><!-- /app-wrap -->
 
 <!-- ADD/EDIT TASK MODAL -->
-<div id="task-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:2000;align-items:flex-end;justify-content:center">
-  <div style="background:var(--surface);border-radius:20px 20px 0 0;padding:24px;width:100%;max-width:480px;box-sizing:border-box;max-height:90vh;overflow-y:auto">
-    <div id="modal-title" style="font-size:20px;font-weight:700;margin-bottom:20px">Add Activity</div>
+<div id="task-modal" class="modal-overlay">
+  <div class="modal-sheet">
+    <div id="modal-title" class="modal-title">Add Activity</div>
 
-    <div style="margin-bottom:14px">
-      <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:700;margin-bottom:8px">Icon</div>
-      <div id="emoji-picker" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px"></div>
-      <input id="modal-icon" class="modal-input" placeholder="Or type any emoji" maxlength="2"
-        style="width:70px;text-align:center;font-size:22px" oninput="onIconType()" />
+    <div class="modal-field">
+      <label class="modal-field-label">Icon</label>
+      <div id="emoji-picker" class="emoji-picker"></div>
+      <input id="modal-icon" class="modal-input icon" placeholder="emoji" maxlength="2" oninput="onIconType()" />
     </div>
 
-    <div style="margin-bottom:14px">
-      <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:700;margin-bottom:6px">Activity Name</div>
-      <input id="modal-name" class="modal-input" placeholder="e.g. Meditate" style="width:100%;box-sizing:border-box" />
+    <div class="modal-field">
+      <label class="modal-field-label">Activity Name</label>
+      <input id="modal-name" class="modal-input full" placeholder="e.g. Meditate" />
     </div>
 
-    <div style="margin-bottom:14px">
-      <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:700;margin-bottom:6px">Duration (minutes)</div>
-      <input id="modal-duration" class="modal-input" type="number" min="1" max="180" placeholder="10" style="width:100px" />
+    <div class="modal-field">
+      <label class="modal-field-label">Duration (minutes)</label>
+      <input id="modal-duration" class="modal-input short" type="number" min="1" max="180" placeholder="10" />
     </div>
 
-    <div style="margin-bottom:20px">
-      <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:700;margin-bottom:6px">Tip (optional)</div>
-      <input id="modal-tip" class="modal-input" placeholder="A helpful note for this activity..." style="width:100%;box-sizing:border-box" />
+    <div class="modal-field">
+      <label class="modal-field-label">Tip (optional)</label>
+      <input id="modal-tip" class="modal-input full" placeholder="A helpful note for this activity..." />
     </div>
 
-    <div style="display:flex;gap:10px">
-      <button onclick="closeModal()" style="background:var(--surface2);color:var(--muted);border:1px solid var(--border);border-radius:10px;padding:14px 20px;font-size:15px;font-family:'Space Grotesk',sans-serif;cursor:pointer">Cancel</button>
-      <button onclick="saveModalTask()" style="flex:1;background:var(--accent);color:#000;border:none;border-radius:10px;padding:14px;font-size:16px;font-weight:700;font-family:'Space Grotesk',sans-serif;cursor:pointer">Save</button>
+    <div class="modal-actions">
+      <button class="modal-btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-btn-save" onclick="saveModalTask()">Save</button>
     </div>
   </div>
 </div>
@@ -806,732 +297,15 @@
   <button id="fs-minimize" onclick="hideFullscreen()">minimize ↓</button>
 </div>
 
-<script>
-// ─── DATA ───────────────────────────────────────────────────────
-const DEFAULT_TASKS = [
-  {
-    id: 'wake',
-    name: 'Wake Up + Cold Water',
-    duration: 3,
-    icon: '☀️',
-    tags: ['3 min', 'Critical'],
-    tip: '5-4-3-2-1 → feet on floor. Lights ON. Cold water on face. Do NOT open Instagram.',
-    rule: 'No phone for 15 min after waking'
-  },
-  {
-    id: 'restroom',
-    name: 'Restroom + Freshen',
-    duration: 12,
-    icon: '🚽',
-    tags: ['10-12 min', 'Phone OK — timed'],
-    tip: 'Phone allowed but 10-min timer starts NOW. When it rings, you stand up. Non-negotiable.',
-    rule: 'Timer = law'
-  },
-  {
-    id: 'brush',
-    name: 'Brush Teeth',
-    duration: 5,
-    icon: '🪥',
-    tags: ['4-5 min', 'No phone'],
-    tip: 'Electric toothbrush if possible — 2 min timer built in. Follow with skincare (1-2 min).',
-    rule: 'Phone stays down'
-  },
-  {
-    id: 'shower',
-    name: 'Shower',
-    duration: 10,
-    icon: '🚿',
-    tags: ['8-10 min', 'Podcast OK'],
-    tip: 'Favourite podcast here — temptation bundle. Cold rinse last 30 sec = instant wake-up.',
-    rule: 'Podcast not scroll'
-  },
-  {
-    id: 'shambhavi',
-    name: 'Shambhavi Kriya',
-    duration: 25,
-    icon: '🧘',
-    tags: ['21-25 min', 'Phone OFF'],
-    tip: 'Phone face-down charging. This is the anchor of the morning. Do not skip. Protects your focus for the day.',
-    rule: 'Zero interruptions'
-  },
-  {
-    id: 'chai',
-    name: 'Make + Drink Chai',
-    duration: 10,
-    icon: '☕',
-    tags: ['8-10 min', 'No phone'],
-    tip: 'Gas + water already set up from night before. This is your only "free" mental time. No scrolling.',
-    rule: 'Mindful chai'
-  },
-  {
-    id: 'ready',
-    name: 'Get Dressed + Leave',
-    duration: 15,
-    icon: '👕',
-    tags: ['12-15 min', 'Music OK'],
-    tip: 'Clothes already picked. Bag already packed. Keys at door. Just put on and go.',
-    rule: 'Clothes pre-picked'
-  }
-];
-
-function loadTasks() {
-  try {
-    const saved = localStorage.getItem('custom_tasks');
-    return saved ? JSON.parse(saved) : DEFAULT_TASKS.map(t => ({...t}));
-  } catch(e) { return DEFAULT_TASKS.map(t => ({...t})); }
-}
-function saveTasks() {
-  localStorage.setItem('custom_tasks', JSON.stringify(TASKS));
-}
-function loadStartTime() {
-  return localStorage.getItem('routine_start_time') || '05:00';
-}
-function saveStartTime() {
-  localStorage.setItem('routine_start_time', document.getElementById('start-time-input').value);
-  renderSchedule();
-}
-
-let TASKS = loadTasks();
-
-const SCHEDULE = [
-  ['5:00', '5:03', 'Wake Up + Cold Water on Face', '3 min'],
-  ['5:03', '5:15', 'Restroom (10-min phone timer)', '12 min'],
-  ['5:15', '5:20', 'Brush + Quick Skincare', '5 min'],
-  ['5:20', '5:30', 'Shower (podcast on)', '10 min'],
-  ['5:30', '5:55', 'Shambhavi Kriya (phone off)', '25 min'],
-  ['5:55', '6:05', 'Make + Drink Chai', '10 min'],
-  ['6:05', '6:20', 'Get Dressed + Pack (if anything)', '15 min'],
-  ['6:20', '8:00', '🎉 Buffer / Leave Anytime', '100 min buffer'],
-];
-
-// ─── STATE ─────────────────────────────────────────────────────
-let routineStarted = false;
-let routineStartTime = null;
-let currentTaskIdx = -1;
-let taskStartTime = null;
-let taskStates = TASKS.map(() => 'pending'); // pending | active | done | skipped
-let timerInterval = null;
-let clockInterval = null;
-let streak = JSON.parse(localStorage.getItem('morning_streak') || '[]');
-
-// ─── INIT ──────────────────────────────────────────────────────
-renderTasks();
-renderSchedule();
-renderStreak();
-renderEditList();
-startClock();
-loadApiKeyInput();
-document.getElementById('start-time-input').value = loadStartTime();
-
-// ─── CLOCK ────────────────────────────────────────────────────
-function startClock() {
-  updateClock();
-  clockInterval = setInterval(updateClock, 1000);
-}
-
-function updateClock() {
-  const now = new Date();
-  const h = now.getHours().toString().padStart(2,'0');
-  const m = now.getMinutes().toString().padStart(2,'0');
-  const s = now.getSeconds().toString().padStart(2,'0');
-  document.getElementById('clock').textContent = `${h}:${m}`;
-
-  // Time left until 8 AM
-  const target = new Date(); target.setHours(8,0,0,0);
-  const diff = target - now;
-  const tl = document.getElementById('time-left');
-  if (diff > 0) {
-    const th = Math.floor(diff/3600000);
-    const tm = Math.floor((diff%3600000)/60000);
-    tl.textContent = `${th}h ${tm}m until 8 AM`;
-    tl.style.color = diff < 3600000 ? 'var(--warn)' : 'var(--muted)';
-  } else {
-    tl.textContent = '⚠️ Past 8 AM';
-    tl.style.color = 'var(--red)';
-  }
-
-  // Update active task timer if running
-  if (routineStarted && currentTaskIdx >= 0 && taskStates[currentTaskIdx] === 'active') {
-    updateActiveTimer();
-    updateFullscreenTimer();
-  }
-}
-
-// ─── TASK RENDERING ────────────────────────────────────────────
-function renderTasks() {
-  const list = document.getElementById('task-list');
-  list.innerHTML = '';
-
-  TASKS.forEach((t, i) => {
-    const state = taskStates[i];
-    const isActive = state === 'active';
-    const isDone = state === 'done';
-    const isSkipped = state === 'skipped';
-
-    const card = document.createElement('div');
-    card.className = `task-card${isActive ? ' active-task' : ''}${isDone ? ' done' : ''}${isSkipped ? ' skipped' : ''}`;
-    card.id = `task-${i}`;
-
-    card.innerHTML = `
-      <button class="task-check" onclick="toggleTask(${i})" title="Mark done">
-        ${isDone ? '✓' : ''}
-      </button>
-      <div class="task-body">
-        <div class="task-name">${t.icon} ${t.name}</div>
-        <div class="task-meta">
-          ${t.tags.map((tag,ti) => `<span class="task-tag ${ti===0?'tag-time':ti===1?'tag-adhd':'tag-rule'}">${tag}</span>`).join('')}
-          ${t.rule ? `<span class="task-tag tag-rule">${t.rule}</span>` : ''}
-        </div>
-        ${isActive ? `<div class="task-tip" style="color:var(--text);margin-top:6px">${t.tip}</div>` : `<div class="task-tip">${t.tip}</div>`}
-      </div>
-      <div class="task-timer" id="timer-${i}">${isActive ? '0:00' : t.duration+'m'}</div>
-      ${isActive ? `<div class="active-bar" id="bar-${i}" style="width:0%"></div>` : ''}
-    `;
-
-    list.appendChild(card);
-  });
-
-  updateProgress();
-}
-
-// ─── ROUTINE CONTROL ───────────────────────────────────────────
-function startRoutine() {
-  routineStarted = true;
-  routineStartTime = new Date();
-  currentTaskIdx = 0;
-  taskStates = TASKS.map(() => 'pending');
-  taskStates[0] = 'active';
-  taskStartTime = new Date();
-  document.getElementById('start-btn').textContent = '⏸ Running...';
-  document.getElementById('start-btn').disabled = true;
-  renderTasks();
-  scrollToTask(0);
-  showFullscreen(0);
-}
-
-function toggleTask(i) {
-  if (!routineStarted) return;
-  if (taskStates[i] === 'done') {
-    taskStates[i] = 'active';
-  } else if (taskStates[i] === 'active' || taskStates[i] === 'pending') {
-    taskStates[i] = 'done';
-    advanceTask(i);
-  }
-  renderTasks();
-}
-
-function advanceTask(completedIdx) {
-  // Find next pending task
-  let next = -1;
-  for (let i = completedIdx + 1; i < TASKS.length; i++) {
-    if (taskStates[i] === 'pending') { next = i; break; }
-  }
-  if (next >= 0) {
-    currentTaskIdx = next;
-    taskStates[next] = 'active';
-    taskStartTime = new Date();
-    scrollToTask(next);
-    showFullscreen(next);
-  } else {
-    currentTaskIdx = -1;
-    hideFullscreen();
-    setTimeout(() => {
-      document.getElementById('stat-current').textContent = '🎉 Done!';
-    }, 100);
-  }
-}
-
-function skipTask() {
-  if (!routineStarted || currentTaskIdx < 0) return;
-  taskStates[currentTaskIdx] = 'skipped';
-  advanceTask(currentTaskIdx);
-  renderTasks();
-}
-
-function resetRoutine() {
-  routineStarted = false;
-  routineStartTime = null;
-  currentTaskIdx = -1;
-  taskStartTime = null;
-  taskStates = TASKS.map(() => 'pending');
-  document.getElementById('start-btn').textContent = '▶ Start Routine';
-  document.getElementById('start-btn').disabled = false;
-  hideFullscreen();
-  renderTasks();
-}
-
-function updateActiveTimer() {
-  if (currentTaskIdx < 0) return;
-  const el = document.getElementById(`timer-${currentTaskIdx}`);
-  const bar = document.getElementById(`bar-${currentTaskIdx}`);
-  if (!el || !taskStartTime) return;
-
-  const elapsed = Math.floor((new Date() - taskStartTime) / 1000);
-  const limit = TASKS[currentTaskIdx].duration * 60;
-  const m = Math.floor(elapsed / 60);
-  const s = elapsed % 60;
-  const display = `${m}:${s.toString().padStart(2,'0')}`;
-  el.textContent = display;
-
-  if (elapsed > limit) {
-    el.className = 'task-timer overtime';
-  } else {
-    el.className = 'task-timer';
-  }
-
-  if (bar) {
-    const pct = Math.min(100, (elapsed / limit) * 100);
-    bar.style.width = pct + '%';
-    bar.style.background = elapsed > limit ? 'var(--red)' : 'var(--accent)';
-  }
-}
-
-// ─── TASK CUSTOMIZATION ────────────────────────────────────────
-const COMMON_ICONS = ['☀️','🚽','🪥','🚿','🧘','☕','👕','🏃','📚','💪','🥗','🎯','⏰','🎵','🌊','🧴','💊','🥤','🍳','🧹','😴','🧠','📝','🚶','🌿'];
-
-let editingIdx = -1;
-
-function renderEditList() {
-  const list = document.getElementById('edit-task-list');
-  list.innerHTML = TASKS.map((t, i) => `
-    <div class="edit-task-row">
-      <div class="edit-task-icon">${t.icon}</div>
-      <div class="edit-task-info">
-        <div class="edit-task-name">${t.name}</div>
-        <div class="edit-task-dur">${t.duration} min</div>
-      </div>
-      <div style="display:flex;gap:6px;flex-shrink:0">
-        <button class="edit-icon-btn" onclick="moveTask(${i},-1)" ${i===0?'disabled':''}>↑</button>
-        <button class="edit-icon-btn" onclick="moveTask(${i},1)" ${i===TASKS.length-1?'disabled':''}>↓</button>
-        <button class="edit-icon-btn" onclick="openEditModal(${i})">✏️</button>
-        <button class="edit-icon-btn danger" onclick="deleteTask(${i})">🗑</button>
-      </div>
-    </div>
-  `).join('');
-}
-
-function openAddModal() {
-  editingIdx = -1;
-  document.getElementById('modal-title').textContent = 'Add Activity';
-  document.getElementById('modal-icon').value = '';
-  document.getElementById('modal-name').value = '';
-  document.getElementById('modal-duration').value = '';
-  document.getElementById('modal-tip').value = '';
-  buildEmojiPicker('');
-  document.getElementById('task-modal').style.display = 'flex';
-  setTimeout(() => document.getElementById('modal-name').focus(), 100);
-}
-
-function openEditModal(idx) {
-  editingIdx = idx;
-  const t = TASKS[idx];
-  document.getElementById('modal-title').textContent = 'Edit Activity';
-  document.getElementById('modal-icon').value = t.icon;
-  document.getElementById('modal-name').value = t.name;
-  document.getElementById('modal-duration').value = t.duration;
-  document.getElementById('modal-tip').value = t.tip || '';
-  buildEmojiPicker(t.icon);
-  document.getElementById('task-modal').style.display = 'flex';
-}
-
-function closeModal() {
-  document.getElementById('task-modal').style.display = 'none';
-}
-
-function buildEmojiPicker(selected) {
-  const container = document.getElementById('emoji-picker');
-  container.innerHTML = COMMON_ICONS.map(e =>
-    `<div class="emoji-opt${e === selected ? ' selected' : ''}" onclick="selectEmoji('${e}')">${e}</div>`
-  ).join('');
-}
-
-function selectEmoji(e) {
-  document.getElementById('modal-icon').value = e;
-  document.querySelectorAll('.emoji-opt').forEach(el =>
-    el.classList.toggle('selected', el.textContent === e));
-}
-
-function onIconType() {
-  const val = document.getElementById('modal-icon').value;
-  document.querySelectorAll('.emoji-opt').forEach(el =>
-    el.classList.toggle('selected', el.textContent === val));
-}
-
-function saveModalTask() {
-  const icon = document.getElementById('modal-icon').value.trim() || '⭐';
-  const name = document.getElementById('modal-name').value.trim();
-  const duration = parseInt(document.getElementById('modal-duration').value) || 5;
-  const tip = document.getElementById('modal-tip').value.trim();
-  if (!name) { document.getElementById('modal-name').focus(); return; }
-
-  const task = {
-    id: editingIdx >= 0 ? TASKS[editingIdx].id : 'custom_' + Date.now(),
-    name, duration, icon,
-    tags: [duration + ' min'],
-    tip
-  };
-
-  if (editingIdx >= 0) {
-    TASKS[editingIdx] = task;
-  } else {
-    TASKS.push(task);
-  }
-
-  taskStates = TASKS.map(() => 'pending');
-  saveTasks();
-  renderEditList();
-  renderTasks();
-  renderSchedule();
-  closeModal();
-}
-
-function deleteTask(idx) {
-  if (TASKS.length <= 1) return;
-  TASKS.splice(idx, 1);
-  taskStates = TASKS.map(() => 'pending');
-  saveTasks();
-  renderEditList();
-  renderTasks();
-  renderSchedule();
-}
-
-function moveTask(idx, dir) {
-  const newIdx = idx + dir;
-  if (newIdx < 0 || newIdx >= TASKS.length) return;
-  [TASKS[idx], TASKS[newIdx]] = [TASKS[newIdx], TASKS[idx]];
-  taskStates = TASKS.map(() => 'pending');
-  saveTasks();
-  renderEditList();
-  renderTasks();
-  renderSchedule();
-}
-
-function resetToDefaults() {
-  if (!confirm('Reset to default activities? Your customizations will be lost.')) return;
-  localStorage.removeItem('custom_tasks');
-  TASKS = DEFAULT_TASKS.map(t => ({...t}));
-  taskStates = TASKS.map(() => 'pending');
-  renderEditList();
-  renderTasks();
-  renderSchedule();
-}
-
-// ─── FULLSCREEN OVERLAY ────────────────────────────────────────
-let fsVisible = false;
-
-function showFullscreen(idx) {
-  fsVisible = true;
-  const t = TASKS[idx];
-  const doneCount = taskStates.filter(s => s === 'done').length;
-  const total = TASKS.length;
-
-  document.getElementById('fs-overlay').classList.add('visible');
-  document.getElementById('fs-progress').textContent = `Task ${doneCount + 1} of ${total}`;
-  document.getElementById('fs-icon').textContent = t.icon;
-  document.getElementById('fs-name').textContent = t.name;
-  document.getElementById('fs-tip').textContent = t.tip || '';
-  document.getElementById('fs-timer').textContent = `${t.duration}:00`;
-  document.getElementById('fs-timer').classList.remove('overtime');
-  document.getElementById('fs-bar').style.width = '0%';
-
-  const nextIdx = TASKS.findIndex((_, i) => i > idx && taskStates[i] === 'pending');
-  document.getElementById('fs-next-up').textContent =
-    nextIdx >= 0 ? `Next: ${TASKS[nextIdx].icon} ${TASKS[nextIdx].name}` : 'Last task!';
-}
-
-function hideFullscreen() {
-  fsVisible = false;
-  document.getElementById('fs-overlay').classList.remove('visible');
-}
-
-function fsDone() {
-  if (currentTaskIdx < 0) return;
-  toggleTask(currentTaskIdx);
-  renderTasks();
-}
-
-function fsSkip() {
-  skipTask();
-}
-
-function updateFullscreenTimer() {
-  if (!fsVisible || !routineStarted || currentTaskIdx < 0 || !taskStartTime) return;
-  const elapsed = Math.floor((Date.now() - taskStartTime) / 1000);
-  const limit = TASKS[currentTaskIdx].duration * 60;
-  const remaining = limit - elapsed;
-  const overtime = remaining < 0;
-  const display = Math.abs(remaining);
-  const m = Math.floor(display / 60);
-  const s = display % 60;
-  const timerEl = document.getElementById('fs-timer');
-  timerEl.textContent = `${overtime ? '+' : ''}${m}:${s.toString().padStart(2,'0')}`;
-  timerEl.classList.toggle('overtime', overtime);
-  const pct = Math.min((elapsed / limit) * 100, 100);
-  document.getElementById('fs-bar').style.width = pct + '%';
-  document.getElementById('fs-bar').style.background = overtime ? 'var(--red)' : 'var(--accent)';
-}
-
-function scrollToTask(i) {
-  setTimeout(() => {
-    const el = document.getElementById(`task-${i}`);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }, 100);
-}
-
-// ─── PROGRESS ─────────────────────────────────────────────────
-function updateProgress() {
-  const done = taskStates.filter(s => s === 'done').length;
-  const total = TASKS.length;
-  const pct = Math.round((done / total) * 100);
-
-  document.getElementById('ring-pct').textContent = pct + '%';
-  document.getElementById('stat-done').textContent = `${done} / ${total}`;
-
-  // Ring
-  const circumference = 238.76;
-  const offset = circumference - (pct / 100) * circumference;
-  document.getElementById('ring').style.strokeDashoffset = offset;
-
-  // Time spent
-  if (routineStartTime) {
-    const mins = Math.floor((new Date() - routineStartTime) / 60000);
-    document.getElementById('stat-spent').textContent = mins + 'm';
-  }
-
-  // Current task name
-  if (currentTaskIdx >= 0) {
-    document.getElementById('stat-current').textContent = TASKS[currentTaskIdx].name;
-  }
-
-  // Est leave
-  if (routineStartTime) {
-    const remaining = TASKS.slice(currentTaskIdx >= 0 ? currentTaskIdx : 0)
-      .filter((_, i) => taskStates[(currentTaskIdx >= 0 ? currentTaskIdx : 0) + i] !== 'done')
-      .reduce((sum, t) => sum + t.duration, 0);
-    const estLeave = new Date(new Date().getTime() + remaining * 60000);
-    const h = estLeave.getHours();
-    const m = estLeave.getMinutes().toString().padStart(2,'0');
-    const ampm = h >= 12 ? 'PM' : 'AM';
-    document.getElementById('stat-leave').textContent = `${h > 12 ? h-12 : h}:${m} ${ampm}`;
-  }
-}
-
-// Re-render progress every second when running
-setInterval(() => { if (routineStarted) updateProgress(); }, 1000);
-
-// ─── SCHEDULE ─────────────────────────────────────────────────
-function renderSchedule() {
-  const tbody = document.getElementById('sched-body');
-  tbody.innerHTML = '';
-  const [sh, sm] = loadStartTime().split(':').map(Number);
-  let mins = sh * 60 + sm;
-  const fmt = m => `${Math.floor(m/60)}:${(m%60).toString().padStart(2,'0')}`;
-  TASKS.forEach(t => {
-    const start = fmt(mins);
-    mins += t.duration;
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td class="time-cell">${start}</td><td>${t.icon} ${t.name}</td><td class="dur-cell">${t.duration}m</td>`;
-    tbody.appendChild(tr);
-  });
-  // buffer row
-  const end = fmt(mins);
-  const tr = document.createElement('tr');
-  tr.innerHTML = `<td class="time-cell">${end}</td><td>🎉 Buffer / Done</td><td class="dur-cell">—</td>`;
-  tbody.appendChild(tr);
-}
-
-// ─── STREAK ───────────────────────────────────────────────────
-function renderStreak() {
-  const container = document.getElementById('streak-dots');
-  container.innerHTML = '';
-
-  const today = new Date();
-  const days = ['S','M','T','W','T','F','S'];
-
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date(today);
-    d.setDate(today.getDate() - i);
-    const key = d.toISOString().split('T')[0];
-    const dayLabel = days[d.getDay()];
-    const isTodayFlag = i === 0;
-    const hit = streak.includes(key);
-    const isFuture = false;
-
-    const dot = document.createElement('div');
-    dot.className = `dot ${hit ? 'hit' : (isFuture ? 'future' : 'miss')}${isTodayFlag ? ' today' : ''}`;
-    dot.title = key;
-    dot.textContent = dayLabel;
-    dot.onclick = () => toggleStreakDay(key);
-    container.appendChild(dot);
-  }
-
-  calcStreak();
-}
-
-function toggleStreakDay(key) {
-  if (streak.includes(key)) {
-    streak = streak.filter(d => d !== key);
-  } else {
-    streak.push(key);
-  }
-  localStorage.setItem('morning_streak', JSON.stringify(streak));
-  renderStreak();
-}
-
-function markToday(hit) {
-  const key = new Date().toISOString().split('T')[0];
-  if (hit) {
-    if (!streak.includes(key)) streak.push(key);
-  } else {
-    streak = streak.filter(d => d !== key);
-  }
-  localStorage.setItem('morning_streak', JSON.stringify(streak));
-  renderStreak();
-
-  // Trigger coach
-  const coachMsg = hit
-    ? `Woke at 5 AM today. Streak: ${calcStreak()} days.`
-    : `Missed waking at 5 AM today.`;
-  triggerCoach(coachMsg, hit);
-}
-
-function calcStreak() {
-  let count = 0;
-  let best = 0;
-  let current = 0;
-  const today = new Date();
-  for (let i = 0; i < 30; i++) {
-    const d = new Date(today);
-    d.setDate(today.getDate() - i);
-    const key = d.toISOString().split('T')[0];
-    if (streak.includes(key)) {
-      current++;
-      if (i === 0 || streak.includes(new Date(today.getTime() - (i-1)*86400000).toISOString().split('T')[0])) {
-        count = current;
-      }
-    } else {
-      if (i === 0) count = 0;
-      current = 0;
-    }
-    best = Math.max(best, current);
-  }
-  document.getElementById('streak-count').textContent = count;
-  document.getElementById('streak-best').textContent = best;
-  return count;
-}
-
-// ─── API KEY ──────────────────────────────────────────────────
-function saveApiKey() {
-  const val = document.getElementById('api-key-input').value.trim();
-  localStorage.setItem('claude_api_key', val);
-  const status = document.getElementById('api-key-status');
-  status.textContent = val.startsWith('sk-ant-') ? 'Key saved.' : val ? 'Key saved (check format).' : '';
-  status.style.color = val.startsWith('sk-ant-') ? 'var(--green)' : 'var(--muted)';
-}
-function toggleApiKeyVisibility() {
-  const inp = document.getElementById('api-key-input');
-  inp.type = inp.type === 'password' ? 'text' : 'password';
-}
-function getApiKey() {
-  return localStorage.getItem('claude_api_key') || '';
-}
-function loadApiKeyInput() {
-  const key = getApiKey();
-  if (key) {
-    document.getElementById('api-key-input').value = key;
-    document.getElementById('api-key-status').textContent = 'Key saved.';
-    document.getElementById('api-key-status').style.color = 'var(--green)';
-  }
-}
-
-// ─── COACH ────────────────────────────────────────────────────
-async function triggerCoach(context, isWin) {
-  const box = document.getElementById('coach-box');
-  const apiKey = getApiKey();
-  if (!apiKey) {
-    box.innerHTML = '<span style="color:var(--muted)">Enter your Claude API key above to enable the coach.</span>';
-    return;
-  }
-  box.innerHTML = '<span class="thinking">Coach is thinking...</span>';
-
-  const streakCount = calcStreak();
-  const prompt = isWin
-    ? `The user woke up at 5 AM today. Their current wake streak is ${streakCount} days. They have inattentive ADHD. Give them a short, punchy, genuine motivational message (2-3 sentences max). Be direct and warm — not corporate wellness speak. Maybe reference how ADHD makes this genuinely hard and call out the win.`
-    : `The user missed waking up at 5 AM today. They have inattentive ADHD and are trying to build a morning routine. Give them a short, honest, compassionate message (2-3 sentences). No toxic positivity. Acknowledge it's hard. Give ONE specific thing they can do tonight to make tomorrow better.`;
-
-  try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-access': 'true'
-      },
-      body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
-        max_tokens: 200,
-        messages: [{ role: 'user', content: prompt }]
-      })
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      box.innerHTML = `<span style="color:var(--muted);font-size:11px">API error ${res.status}: ${data.error?.message || JSON.stringify(data)}</span>`;
-      return;
-    }
-    const text = data.content?.find(b => b.type === 'text')?.text || 'Coach unavailable right now.';
-    box.innerHTML = `<span style="color:var(--accent2);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px">${isWin ? '🏆 Coach Says' : '💬 Coach Says'}</span>${text}`;
-  } catch(e) {
-    box.innerHTML = `<span style="color:var(--muted);font-size:11px">Network error: ${e.message}</span>`;
-  }
-}
-
-async function getCoachAdvice() {
-  const box = document.getElementById('coach-box');
-  const apiKey = getApiKey();
-  if (!apiKey) {
-    box.innerHTML = '<span style="color:var(--muted)">Enter your Claude API key above to enable the coach.</span>';
-    return;
-  }
-  box.innerHTML = '<span class="thinking">Coach is thinking...</span>';
-
-  const streakCount = calcStreak();
-  const prompt = `You are a no-nonsense ADHD coach. The user has inattentive ADHD, is trying to wake up at 5 AM, and has a morning routine with: restroom (10-12 min, phone time), brush, shower, Shambhavi Kriya (25 min), chai, getting dressed. Their current streak is ${streakCount} days. Give a practical, punchy piece of advice for building this morning routine with ADHD brain. 2-4 sentences. Be specific, not generic.`;
-
-  try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-access': 'true'
-      },
-      body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
-        max_tokens: 250,
-        messages: [{ role: 'user', content: prompt }]
-      })
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      box.innerHTML = `<span style="color:var(--muted);font-size:11px">API error ${res.status}: ${data.error?.message || JSON.stringify(data)}</span>`;
-      return;
-    }
-    const text = data.content?.find(b => b.type === 'text')?.text || 'Coach unavailable.';
-    box.innerHTML = `<span style="color:var(--accent2);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px">🤖 ADHD Coach</span>${text}`;
-  } catch(e) {
-    box.innerHTML = `<span style="color:var(--muted);font-size:11px">Network error: ${e.message}</span>`;
-  }
-}
-
-// ─── TAB SWITCH ────────────────────────────────────────────────
-function switchTab(id) {
-  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.getElementById('tab-' + id).classList.add('active');
-  event.target.classList.add('active');
-}
-</script>
+<!-- JS: load order matters — data → storage → state → render → routine → fullscreen → edit → coach → app -->
+<script src="js/data.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/state.js"></script>
+<script src="js/render.js"></script>
+<script src="js/routine.js"></script>
+<script src="js/fullscreen.js"></script>
+<script src="js/edit.js"></script>
+<script src="js/coach.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
