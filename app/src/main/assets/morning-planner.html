@@ -1230,7 +1230,7 @@ function showFullscreen(idx) {
   document.getElementById('fs-icon').textContent = t.icon;
   document.getElementById('fs-name').textContent = t.name;
   document.getElementById('fs-tip').textContent = t.tip || '';
-  document.getElementById('fs-timer').textContent = '0:00';
+  document.getElementById('fs-timer').textContent = `${t.duration}:00`;
   document.getElementById('fs-timer').classList.remove('overtime');
   document.getElementById('fs-bar').style.width = '0%';
 
@@ -1258,15 +1258,17 @@ function updateFullscreenTimer() {
   if (!fsVisible || !routineStarted || currentTaskIdx < 0 || !taskStartTime) return;
   const elapsed = Math.floor((Date.now() - taskStartTime) / 1000);
   const limit = TASKS[currentTaskIdx].duration * 60;
-  const m = Math.floor(elapsed / 60);
-  const s = elapsed % 60;
+  const remaining = limit - elapsed;
+  const overtime = remaining < 0;
+  const display = Math.abs(remaining);
+  const m = Math.floor(display / 60);
+  const s = display % 60;
   const timerEl = document.getElementById('fs-timer');
-  timerEl.textContent = `${m}:${s.toString().padStart(2,'0')}`;
-  timerEl.classList.toggle('overtime', elapsed > limit);
+  timerEl.textContent = `${overtime ? '+' : ''}${m}:${s.toString().padStart(2,'0')}`;
+  timerEl.classList.toggle('overtime', overtime);
   const pct = Math.min((elapsed / limit) * 100, 100);
   document.getElementById('fs-bar').style.width = pct + '%';
-  if (elapsed > limit) document.getElementById('fs-bar').style.background = 'var(--red)';
-  else document.getElementById('fs-bar').style.background = 'var(--accent)';
+  document.getElementById('fs-bar').style.background = overtime ? 'var(--red)' : 'var(--accent)';
 }
 
 function scrollToTask(i) {
