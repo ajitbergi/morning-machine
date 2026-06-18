@@ -35,7 +35,13 @@ function renderSchedule() {
   tbody.innerHTML = '';
   const [sh, sm] = loadStartTime().split(':').map(Number);
   let mins = sh * 60 + sm;
-  const fmt = m => `${Math.floor(m / 60)}:${(m % 60).toString().padStart(2, '0')}`;
+  const fmt = m => {
+    const h24 = Math.floor(m / 60) % 24;
+    const mn = m % 60;
+    const period = h24 >= 12 ? 'PM' : 'AM';
+    const h = h24 % 12 || 12;
+    return `${h}:${mn.toString().padStart(2, '0')} ${period}`;
+  };
 
   TASKS.forEach(t => {
     const start = fmt(mins);

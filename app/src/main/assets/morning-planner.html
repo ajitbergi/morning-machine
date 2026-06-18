@@ -14,24 +14,23 @@
   <!-- HERO -->
   <div class="hero">
     <div class="hero-icon">⚡</div>
-    <div>
+    <div style="flex:1">
       <h1>Morning <span>Machine</span></h1>
       <p>ADHD-tuned morning routine. Fight the scroll. Beat the clock. Get out the door.</p>
     </div>
+    <button class="hero-gear" onclick="openSettings()">⚙️</button>
   </div>
 
-  <!-- TABS -->
+  <!-- TABS — 3 only -->
   <div class="tabs">
-    <button class="tab active" onclick="switchTab('routine')">🏃 Routine</button>
-    <button class="tab" onclick="switchTab('schedule')">📋 Schedule</button>
-    <button class="tab" onclick="switchTab('wakeup')">🌅 Wake 5AM</button>
+    <button class="tab active" onclick="switchTab('routine')">🏃 Today</button>
+    <button class="tab" onclick="switchTab('night')">🌙 Night</button>
     <button class="tab" onclick="switchTab('streak')">🔥 Streak</button>
-    <button class="tab" onclick="switchTab('edit')">⚙️ Edit</button>
   </div>
 
   <div class="panels-wrap">
 
-    <!-- ── ROUTINE ── -->
+    <!-- ── TODAY (Routine) ── -->
     <div id="tab-routine" class="panel active">
       <div class="status-bar">
         <div>
@@ -81,109 +80,42 @@
         <button class="btn btn-primary" id="start-btn" onclick="startRoutine()">▶ Start Routine</button>
         <button class="btn btn-secondary" onclick="resetRoutine()">↺ Reset</button>
         <button class="btn btn-secondary btn-sm" onclick="skipTask()">Skip →</button>
+        <button class="btn btn-secondary btn-sm" id="sound-toggle-btn" onclick="toggleSound()">🔔 Sound: On</button>
       </div>
 
       <div class="section-head">Tasks</div>
       <div class="task-list" id="task-list"></div>
-    </div>
 
-    <!-- ── SCHEDULE ── -->
-    <div id="tab-schedule" class="panel">
-      <div class="section-head">Your Morning Blueprint</div>
-      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden">
-        <table class="sched-table">
-          <thead><tr><th>Time</th><th>Activity</th><th>Dur</th></tr></thead>
-          <tbody id="sched-body"></tbody>
-        </table>
-      </div>
-
-      <div class="section-head" style="margin-top:20px">ADHD Rules for This Routine</div>
-      <div class="wakeup-grid">
-        <div class="wakeup-card">
-          <h3>🚫 Phone Rules (Critical)</h3>
-          <ul>
-            <li><strong>Restroom = allowed</strong> but alarm goes off at 10 min. Stand up at alarm, no snooze.</li>
-            <li><strong>Chai time = NO phone.</strong> Use that 8 min to mentally prep for the day.</li>
-            <li><strong>Getting ready = music/podcast only.</strong> No scrolling.</li>
-            <li>Put phone face-down charging when doing Shambhavi.</li>
-          </ul>
-        </div>
-        <div class="wakeup-card">
-          <h3>⚡ Speed Tricks</h3>
-          <ul>
-            <li><strong>Clothes picked the night before.</strong> Zero decision in morning.</li>
-            <li><strong>Chai prep prepped:</strong> Water, gas, cups ready before bed.</li>
-            <li><strong>Bag packed the night before.</strong> Do not pack in morning.</li>
-            <li>Put keys/wallet at door. No searching = no spiral.</li>
-          </ul>
-        </div>
-        <div class="wakeup-card">
-          <h3>🧠 ADHD Brain Hacks</h3>
-          <ul>
-            <li><strong>Body doubling:</strong> Play YouTube "get ready with me" silently — feels less alone.</li>
-            <li><strong>Temptation bundling:</strong> Favourite podcast ONLY while showering.</li>
-            <li><strong>External timer:</strong> Kitchen timer or Alexa, not phone timer (avoids rabbit hole).</li>
-            <li>Visual checklist on bathroom mirror (sticky note).</li>
-          </ul>
+      <!-- Collapsible schedule -->
+      <button class="collapse-toggle" onclick="toggleSchedule(this)">
+        📋 View Today's Schedule <span class="collapse-arrow">▾</span>
+      </button>
+      <div id="schedule-collapse" class="collapse-body" style="display:none">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-top:8px">
+          <table class="sched-table">
+            <thead><tr><th>Time</th><th>Activity</th><th>Dur</th></tr></thead>
+            <tbody id="sched-body"></tbody>
+          </table>
         </div>
       </div>
     </div>
 
-    <!-- ── WAKE UP ── -->
-    <div id="tab-wakeup" class="panel">
-      <div class="jail-box">
-        <h3>☠️ The Real Enemy: Revenge Bedtime Procrastination</h3>
-        <p>ADHD brains resist sleep because nighttime feels like <strong>the only "free" time</strong>. Fix sleep time = fix wake time. Target: <strong>10:30 PM in bed, lights off by 11 PM.</strong></p>
+    <!-- ── NIGHT ── -->
+    <div id="tab-night" class="panel night-panel">
+      <!-- Compact clock — tap to go fullscreen -->
+      <div class="night-compact" onclick="enterNightFullscreen()">
+        <div class="night-time-sm" id="night-time-sm">00:00</div>
+        <div class="night-date-sm" id="night-date-sm">Sunday, Jan 1</div>
+        <div class="night-expand-hint">tap to expand ⤢</div>
       </div>
-      <div class="wakeup-grid">
-        <div class="wakeup-card">
-          <h3>🌙 Night Before (Non-Negotiable)</h3>
-          <ul>
-            <li><strong>10:30 PM — phone face-down, no new content.</strong> This is the actual battle.</li>
-            <li>Set 2 alarms: 5:00 AM + 5:07 AM (backup). Not 10.</li>
-            <li>Alarm on the other side of the room. Get up to turn it off.</li>
-            <li>Lay out clothes, pack bag, set up chai station.</li>
-            <li>Write tomorrow's one most important thing on a sticky note by the bed.</li>
-          </ul>
-        </div>
-        <div class="wakeup-card">
-          <h3>☀️ 5:00 AM: The 5-Second Rule</h3>
-          <ul>
-            <li>Alarm rings. <strong>Count 5-4-3-2-1, physically sit up.</strong> Don't negotiate with your brain.</li>
-            <li>Feet on floor within 30 seconds. The longer you lie, the harder it gets.</li>
-            <li><strong>First action = lights on immediately.</strong> Darkness keeps ADHD brain asleep.</li>
-            <li>Cold water on face within 60 seconds. Game changer.</li>
-            <li>Do NOT check phone for first 15 minutes. Non-negotiable.</li>
-          </ul>
-        </div>
-        <div class="wakeup-card">
-          <h3>🏋️ Build the Habit (Week 1-4)</h3>
-          <ul>
-            <li><strong>Week 1:</strong> Just wake at 5. Don't worry about routine. Just the wake.</li>
-            <li><strong>Week 2:</strong> Add 2-3 tasks. Not all 7.</li>
-            <li><strong>Week 3:</strong> Full routine. Time yourself.</li>
-            <li><strong>Week 4:</strong> Optimize. What's taking too long?</li>
-            <li>Miss one day? No guilt. Miss two = check your sleep time, not your willpower.</li>
-          </ul>
-        </div>
-        <div class="wakeup-card">
-          <h3>💊 ADHD-Specific Wake Boosters</h3>
-          <ul>
-            <li><strong>Light therapy lamp</strong> at 5 AM — simulates sunrise, regulates dopamine.</li>
-            <li>Keep a <strong>glass of water + 1 glucose biscuit</strong> at bedside — ADHD brains wake faster with quick glucose.</li>
-            <li>Same wake time on weekends. ADHD brains need this more than neurotypical brains.</li>
-            <li>If on medication, talk to doctor about timing.</li>
-          </ul>
-        </div>
-        <div class="wakeup-card">
-          <h3>🔴 Signs You're Setting Yourself Up to Fail</h3>
-          <ul>
-            <li>Sleeping past midnight regularly → fix this first.</li>
-            <li>Phone in bed → charge it outside your room.</li>
-            <li>10+ alarms set → your brain has learnt to ignore them.</li>
-            <li>No reason to wake early = no dopamine anchor. Make 5 AM mean something.</li>
-          </ul>
-        </div>
+      <div class="night-alarm-bar">
+        <div class="night-alarm-display" id="night-alarm-display">No alarm set</div>
+      </div>
+
+      <!-- Night Before Checklist (items loaded from storage) -->
+      <div class="night-checklist">
+        <div class="night-cl-title">Night Before ✓</div>
+        <div id="night-cl-items"></div>
       </div>
     </div>
 
@@ -202,78 +134,201 @@
           </div>
         </div>
         <div class="streak-dots" id="streak-dots"></div>
-        <div class="streak-hint">Tap a day to toggle. Green = woke at 5. Red = missed.</div>
+        <div class="streak-hint">Tap a day to toggle. Green = woke on time. Red = missed.</div>
       </div>
 
       <div class="action-row">
-        <button class="btn btn-primary" onclick="markToday(true)">✓ Woke at 5 Today</button>
+        <button class="btn btn-primary" onclick="markToday(true)">✓ Woke on Time</button>
         <button class="btn btn-danger btn-sm" onclick="markToday(false)">✗ Missed</button>
       </div>
 
       <div class="section-head">ADHD Coach (AI)</div>
-      <div style="margin-bottom:10px">
-        <div style="font-size:11px;color:var(--muted);margin-bottom:6px">Claude API Key (stored locally)</div>
-        <div class="api-key-row">
-          <input id="api-key-input" class="api-key-input" type="password"
-            placeholder="sk-ant-..." oninput="saveApiKey()" />
-          <button class="btn btn-secondary btn-sm" onclick="toggleApiKeyVisibility()">👁</button>
-        </div>
-        <div id="api-key-status" style="font-size:11px;color:var(--muted);margin-top:4px"></div>
-      </div>
       <div class="coach-box" id="coach-box">
-        <span class="thinking">Press "Woke at 5 Today" or "Missed" and get real talk from your coach...</span>
+        <span class="thinking">Press "Woke on Time" or "Missed" and get real talk from your coach...</span>
       </div>
       <div style="margin-top:8px">
         <button class="btn btn-secondary btn-sm" onclick="getCoachAdvice()">🤖 Ask Coach Anything</button>
       </div>
     </div>
 
-    <!-- ── EDIT ── -->
-    <div id="tab-edit" class="panel">
-      <div class="section-head">My Morning Routine</div>
-      <div style="font-size:13px;color:var(--muted);margin-bottom:16px">
-        Tap ✏️ to edit, 🗑 to delete, ↑↓ to reorder. Changes apply on next Start.
-      </div>
-      <div id="edit-task-list"></div>
-      <button class="btn btn-primary" onclick="openAddModal()" style="width:100%;margin-top:12px">+ Add Activity</button>
-      <button class="btn btn-secondary btn-sm" onclick="resetToDefaults()" style="width:100%;margin-top:8px">↺ Reset to Defaults</button>
+  </div><!-- /panels-wrap -->
+</div><!-- /app-wrap -->
 
-      <div class="section-head" style="margin-top:24px">Routine Start Time</div>
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
-        <input type="time" id="start-time-input" class="time-input" onchange="saveStartTime()" />
-        <span style="font-size:13px;color:var(--muted)">Schedule updates automatically</span>
+<!-- ── SETTINGS OVERLAY ── -->
+<div id="settings-overlay" class="settings-overlay">
+  <div class="settings-header">
+    <button class="settings-back" onclick="closeSettings()">← Back</button>
+    <div class="settings-title">Setup</div>
+  </div>
+  <div class="settings-body">
+
+    <div class="section-head">My Morning Routine</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:16px">
+      Tap ✏️ to edit, 🗑 to delete, ↑↓ to reorder.
+    </div>
+    <div id="edit-task-list"></div>
+    <button class="btn btn-primary" onclick="openAddModal()" style="width:100%;margin-top:12px">+ Add Activity</button>
+    <button class="btn btn-secondary btn-sm" onclick="resetToDefaults()" style="width:100%;margin-top:8px">↺ Reset to Defaults</button>
+
+    <div class="section-head" style="margin-top:24px">Routine Start Time</div>
+    <div class="ampm-picker-row">
+      <select class="time-sel" id="tp-hour" onchange="saveStartTimePicker()"></select>
+      <span class="time-sep">:</span>
+      <select class="time-sel" id="tp-min" onchange="saveStartTimePicker()"></select>
+      <select class="time-sel" id="tp-period" onchange="saveStartTimePicker()">
+        <option value="AM">AM</option>
+        <option value="PM">PM</option>
+      </select>
+    </div>
+    <input type="hidden" id="start-time-input" />
+    <div style="font-size:13px;color:var(--muted);margin-bottom:8px">Alarm and schedule update automatically</div>
+
+    <div class="section-head" style="margin-top:24px">Night Before Checklist</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:10px">Shown in the Night tab each evening.</div>
+    <div id="night-items-list"></div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <input id="night-item-input" class="modal-input full" placeholder="Add checklist item..."
+        style="font-size:14px;padding:8px 10px"
+        onkeydown="if(event.key==='Enter')addNightItem()" />
+      <button class="btn btn-primary btn-sm" onclick="addNightItem()">+ Add</button>
+    </div>
+
+    <div class="section-head" style="margin-top:24px">AI Coach</div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:6px">Claude API Key (stored locally)</div>
+    <div class="api-key-row">
+      <input id="api-key-input" class="api-key-input" type="password"
+        placeholder="sk-ant-..." oninput="saveApiKey()" />
+      <button class="btn btn-secondary btn-sm" onclick="toggleApiKeyVisibility()">👁</button>
+    </div>
+    <div id="api-key-status" style="font-size:11px;color:var(--muted);margin-top:4px"></div>
+
+    <!-- ADHD Rules collapsible -->
+    <button class="collapse-toggle" onclick="toggleCollapse('adhd-rules', this)" style="margin-top:24px">
+      🧠 ADHD Rules for This Routine <span class="collapse-arrow">▾</span>
+    </button>
+    <div id="adhd-rules" class="collapse-body" style="display:none">
+      <div class="wakeup-grid" style="margin-top:10px">
+        <div class="wakeup-card">
+          <h3>🚫 Phone Rules (Critical)</h3>
+          <ul>
+            <li><strong>Restroom = allowed</strong> but alarm goes off at 10 min.</li>
+            <li><strong>Chai time = NO phone.</strong> Use 8 min to mentally prep.</li>
+            <li><strong>Getting ready = music/podcast only.</strong> No scrolling.</li>
+            <li>Phone face-down when doing Shambhavi.</li>
+          </ul>
+        </div>
+        <div class="wakeup-card">
+          <h3>⚡ Speed Tricks</h3>
+          <ul>
+            <li><strong>Clothes picked the night before.</strong> Zero decision in morning.</li>
+            <li><strong>Chai prep prepped:</strong> Water, gas, cups ready before bed.</li>
+            <li><strong>Bag packed the night before.</strong></li>
+            <li>Keys/wallet at door. No searching = no spiral.</li>
+          </ul>
+        </div>
+        <div class="wakeup-card">
+          <h3>🧠 ADHD Brain Hacks</h3>
+          <ul>
+            <li><strong>Body doubling:</strong> "Get ready with me" YouTube silently.</li>
+            <li><strong>Temptation bundling:</strong> Favourite podcast ONLY while showering.</li>
+            <li><strong>External timer:</strong> Kitchen timer, not phone timer.</li>
+            <li>Visual checklist on bathroom mirror.</li>
+          </ul>
+        </div>
       </div>
     </div>
 
-  </div><!-- /panels-wrap -->
-</div><!-- /app-wrap -->
+    <!-- Wake Tips collapsible -->
+    <button class="collapse-toggle" onclick="toggleCollapse('wake-tips', this)" style="margin-top:12px">
+      🌅 Wake Up Strategy <span class="collapse-arrow">▾</span>
+    </button>
+    <div id="wake-tips" class="collapse-body" style="display:none">
+      <div class="jail-box" style="margin-top:10px">
+        <h3>☠️ The Real Enemy: Revenge Bedtime Procrastination</h3>
+        <p>ADHD brains resist sleep because nighttime feels like <strong>the only "free" time</strong>. Fix sleep time = fix wake time. Target: <strong>10:30 PM in bed, lights off by 11 PM.</strong></p>
+      </div>
+      <div class="wakeup-grid">
+        <div class="wakeup-card">
+          <h3>☀️ The 5-Second Rule</h3>
+          <ul>
+            <li>Alarm rings. <strong>Count 5-4-3-2-1, physically sit up.</strong></li>
+            <li>Feet on floor within 30 seconds.</li>
+            <li><strong>Lights on immediately.</strong> Darkness keeps ADHD brain asleep.</li>
+            <li>Cold water on face within 60 seconds.</li>
+            <li>Do NOT check phone for first 15 minutes.</li>
+          </ul>
+        </div>
+        <div class="wakeup-card">
+          <h3>🏋️ Build the Habit (Week 1-4)</h3>
+          <ul>
+            <li><strong>Week 1:</strong> Just wake on time. Don't worry about routine.</li>
+            <li><strong>Week 2:</strong> Add 2-3 tasks. Not all 7.</li>
+            <li><strong>Week 3:</strong> Full routine. Time yourself.</li>
+            <li><strong>Week 4:</strong> Optimize. What's taking too long?</li>
+          </ul>
+        </div>
+        <div class="wakeup-card">
+          <h3>🔴 Signs You're Failing Before You Start</h3>
+          <ul>
+            <li>Sleeping past midnight → fix sleep first.</li>
+            <li>Phone in bed → charge it outside the room.</li>
+            <li>10+ alarms → your brain has learnt to ignore them.</li>
+            <li>No reason to wake early = no dopamine anchor.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div style="height:40px"></div>
+  </div>
+</div>
+
+<!-- ── NIGHT FULLSCREEN OVERLAY ── -->
+<div id="night-fs" class="night-fs" style="display:none">
+  <div class="night-fs-inner" onclick="toggleNightFsControls()">
+    <div class="night-fs-time" id="night-fs-time">00:00</div>
+    <div class="night-fs-date" id="night-fs-date">Sunday, Jan 1</div>
+    <div class="night-fs-alarm" id="night-fs-alarm">No alarm set</div>
+    <div class="night-fs-countdown" id="night-fs-countdown"></div>
+  </div>
+
+  <div id="night-fs-controls" class="night-fs-controls" style="display:none" onclick="event.stopPropagation()">
+    <div class="night-input-row">
+      <button class="night-btn-set" onclick="setNightAlarm()">⏰ Set Alarm</button>
+      <button class="night-btn-cancel" id="night-fs-cancel-btn"
+        onclick="cancelNightAlarm()" style="display:none">Cancel</button>
+    </div>
+    <div class="night-start-hint" id="night-fs-start-hint"></div>
+    <button class="night-dim-btn" onclick="toggleNightDim()">🔅 Dim</button>
+  </div>
+
+  <button class="night-fs-minimize" onclick="exitNightFullscreen()">⤡ minimize</button>
+</div>
+
+<!-- Shared toast (fixed position, shows above everything) -->
+<div id="night-toast" class="night-toast"></div>
 
 <!-- ADD/EDIT TASK MODAL -->
 <div id="task-modal" class="modal-overlay">
   <div class="modal-sheet">
     <div id="modal-title" class="modal-title">Add Activity</div>
-
     <div class="modal-field">
       <label class="modal-field-label">Icon</label>
       <div id="emoji-picker" class="emoji-picker"></div>
       <input id="modal-icon" class="modal-input icon" placeholder="emoji" maxlength="2" oninput="onIconType()" />
     </div>
-
     <div class="modal-field">
       <label class="modal-field-label">Activity Name</label>
       <input id="modal-name" class="modal-input full" placeholder="e.g. Meditate" />
     </div>
-
     <div class="modal-field">
       <label class="modal-field-label">Duration (minutes)</label>
       <input id="modal-duration" class="modal-input short" type="number" min="1" max="180" placeholder="10" />
     </div>
-
     <div class="modal-field">
       <label class="modal-field-label">Tip (optional)</label>
       <input id="modal-tip" class="modal-input full" placeholder="A helpful note for this activity..." />
     </div>
-
     <div class="modal-actions">
       <button class="modal-btn-cancel" onclick="closeModal()">Cancel</button>
       <button class="modal-btn-save" onclick="saveModalTask()">Save</button>
@@ -297,15 +352,17 @@
   <button id="fs-minimize" onclick="hideFullscreen()">minimize ↓</button>
 </div>
 
-<!-- JS: load order matters — data → storage → state → render → routine → fullscreen → edit → coach → app -->
+<!-- JS -->
 <script src="js/data.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/state.js"></script>
+<script src="js/sound.js"></script>
 <script src="js/render.js"></script>
 <script src="js/routine.js"></script>
 <script src="js/fullscreen.js"></script>
 <script src="js/edit.js"></script>
 <script src="js/coach.js"></script>
+<script src="js/night.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

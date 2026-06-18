@@ -17,9 +17,12 @@ function loadStartTime() {
   return localStorage.getItem('routine_start_time') || '05:00';
 }
 
-function saveStartTime() {
-  localStorage.setItem('routine_start_time', document.getElementById('start-time-input').value);
+function saveStartTime(val) {
+  localStorage.setItem('routine_start_time', val);
   renderSchedule();
+  // Keep night alarm hint in sync when settings are open
+  const hint = document.getElementById('night-fs-start-hint');
+  if (hint) hint.textContent = `Uses routine start time · ${formatAmPm(val)}`;
 }
 
 // ── API key ──
@@ -47,6 +50,59 @@ function loadApiKeyInput() {
   document.getElementById('api-key-input').value = key;
   document.getElementById('api-key-status').textContent = 'Key saved.';
   document.getElementById('api-key-status').style.color = 'var(--green)';
+}
+
+// ── Alarm ──
+function loadAlarmTime() { return localStorage.getItem('night_alarm') || null; }
+function saveAlarmTime(val) {
+  if (val) localStorage.setItem('night_alarm', val);
+  else localStorage.removeItem('night_alarm');
+}
+
+// ── Night Checklist Items ──
+const DEFAULT_NIGHT_ITEMS = [
+  'Clothes laid out',
+  'Bag packed',
+  'Chai station ready',
+  'Phone face-down, no new content',
+  "Tomorrow's #1 priority written"
+];
+
+function loadNightItems() {
+  try {
+    const saved = localStorage.getItem('night_checklist_items');
+    return saved ? JSON.parse(saved) : [...DEFAULT_NIGHT_ITEMS];
+  } catch(e) { return [...DEFAULT_NIGHT_ITEMS]; }
+}
+
+function saveNightItems(items) {
+  localStorage.setItem('night_checklist_items', JSON.stringify(items));
+}
+
+// Night check states reset daily
+function loadNightChecks() {
+  const today = new Date().toDateString();
+  try {
+    const saved = JSON.parse(localStorage.getItem('night_checks') || '{}');
+    return saved.date === today ? (saved.checks || {}) : {};
+  } catch(e) { return {}; }
+}
+
+function saveNightChecks(checks) {
+  localStorage.setItem('night_checks', JSON.stringify({
+    date: new Date().toDateString(),
+    checks
+  }));
+}
+
+// ── Sound ──
+function loadSoundEnabled() {
+  const saved = localStorage.getItem('sound_enabled');
+  return saved === null ? true : saved === 'true';
+}
+
+function saveSoundEnabled(val) {
+  localStorage.setItem('sound_enabled', val ? 'true' : 'false');
 }
 
 // ── Streak ──

@@ -10,3 +10,8 @@ let taskStartTime = null;
 let streak = loadStreak();
 let fsVisible = false;
 let editingIdx = -1;
+
+let soundEnabled = loadSoundEnabled();
+let taskWarnPlayed = false;
+let alarmInterval = null;
+let audioCtx = null;

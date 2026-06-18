@@ -5,6 +5,8 @@ function startRoutine() {
   taskStates = TASKS.map(() => 'pending');
   taskStates[0] = 'active';
   taskStartTime = new Date();
+  taskWarnPlayed = false;
+  stopAlarmSound();
   document.getElementById('start-btn').textContent = '⏸ Running...';
   document.getElementById('start-btn').disabled = true;
   renderTasks();
@@ -18,6 +20,7 @@ function toggleTask(i) {
     taskStates[i] = 'active';
   } else if (taskStates[i] === 'active' || taskStates[i] === 'pending') {
     taskStates[i] = 'done';
+    stopAlarmSound();
     advanceTask(i);
   }
   renderTasks();
@@ -32,10 +35,13 @@ function advanceTask(completedIdx) {
     currentTaskIdx = next;
     taskStates[next] = 'active';
     taskStartTime = new Date();
+    taskWarnPlayed = false;
+    stopAlarmSound();
     scrollToTask(next);
     showFullscreen(next);
   } else {
     currentTaskIdx = -1;
+    stopAlarmSound();
     hideFullscreen();
     setTimeout(() => {
       document.getElementById('stat-current').textContent = '🎉 Done!';
@@ -46,6 +52,7 @@ function advanceTask(completedIdx) {
 function skipTask() {
   if (!routineStarted || currentTaskIdx < 0) return;
   taskStates[currentTaskIdx] = 'skipped';
+  stopAlarmSound();
   advanceTask(currentTaskIdx);
   renderTasks();
 }
@@ -55,6 +62,8 @@ function resetRoutine() {
   routineStartTime = null;
   currentTaskIdx = -1;
   taskStartTime = null;
+  taskWarnPlayed = false;
+  stopAlarmSound();
   taskStates = TASKS.map(() => 'pending');
   document.getElementById('start-btn').textContent = '▶ Start Routine';
   document.getElementById('start-btn').disabled = false;
@@ -74,6 +83,15 @@ function updateActiveTimer() {
   const s = elapsed % 60;
   el.textContent = `${m}:${s.toString().padStart(2, '0')}`;
   el.className = elapsed > limit ? 'task-timer overtime' : 'task-timer';
+
+  const remaining = limit - elapsed;
+  if (remaining <= 30 && remaining > 0 && !taskWarnPlayed) {
+    taskWarnPlayed = true;
+    playWarningSound();
+  }
+  if (remaining <= 0) {
+    startAlarmSound();
+  }
 
   if (bar) {
     bar.style.width = Math.min(100, (elapsed / limit) * 100) + '%';
